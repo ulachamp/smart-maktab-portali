@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "O'zbekiston Smart Maktab Portali",
+  "version": "1.0",
+  "description": "O'qituvchi va o'quvchilar uchun aqlli bosh sahifa va yangi oyna portali",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  }
+}

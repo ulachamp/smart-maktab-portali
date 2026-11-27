@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Maktab Portali | O'zbekiston Raqamli Ekotizimi</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- Jonli Koinot va Yorug'lik Tarmog'i Foni -->
+    <canvas id="particleCanvas"></canvas>
+    <div class="ambient-glow glow-left"></div>
+    <div class="ambient-glow glow-right"></div>
+
+    <!-- 1. O'QUVCHI KIRISH (LOGIN) OYNASI -->
+    <div class="modal-overlay active" id="loginOverlay">
+        <div class="glass-modal login-box">
+            <div class="modal-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <span class="modal-tag">SMART MAKTAB PORTALI</span>
+            <h2>Xush Kelibsiz!</h2>
+            <p>Portalga kirish uchun ism-familiyangiz va sinfingizni kiriting</p>
+            <form id="studentLoginForm">
+                <div class="input-group">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <input type="text" id="studentNameInput" placeholder="Ism va familiyangiz (masalan: Azizbek Karimov)" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-chalkboard"></i>
+                    <input type="text" id="studentClassInput" placeholder="Sinfingiz (masalan: 9-B)" required autocomplete="off">
+                </div>
+                <button type="submit" class="glow-btn">
+                    <span>Tizimga Kirish</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. ADMIN PANEL MODAL OYNASI (powered by o'zgartirilmaydi) -->
+    <div class="modal-overlay" id="adminOverlay">
+        <div class="glass-modal admin-box">
+            <button type="button" class="close-modal" id="closeAdminBtn" title="Yopish">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Admin Parol Tekshiruvi -->
+            <div id="adminAuthSection">
+                <div class="modal-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <span class="modal-tag">BOSHQARUV MARKAZI</span>
+                <h2>Admin Panelga Kirish</h2>
+                <p>Saytlarni boshqarish uchun maxfiy parolni kiriting</p>
+                <div class="input-group">
+                    <i class="fa-solid fa-key"></i>
+                    <input type="password" id="adminPassInput" placeholder="Parol (standart: ************)">
+                </div>
+                <p id="adminError" class="error-text"></p>
+                <button type="button" id="verifyAdminBtn" class="glow-btn">
+                    <span>Panelni Ochish</span>
+                    <i class="fa-solid fa-unlock-keyhole"></i>
+                </button>
+            </div>
+
+            <!-- Admin Boshqaruv Qismi -->
+            <div id="adminDashboard" style="display: none;">
+                <div class="admin-header">
+                    <div>
+                        <h3><i class="fa-solid fa-sliders"></i> Admin Boshqaruv Markazi</h3>
+                        <small class="admin-sub">Ta'lim saytlarini qo'shish, tahrirlash, o'chirish va zaxiralash</small>
+                    </div>
+                    <div class="admin-header-right">
+                        <span class="badge-admin">ADMIN REJIMI</span>
+                        <button type="button" id="lockAdminBtn" class="lock-btn" title="Adminni qulflash">
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistika -->
+                <div class="admin-stats">
+                    <div class="stat-pill">
+                        <span id="statTotalSites">0</span>
+                        <small>Jami saytlar</small>
+                    </div>
+                    <div class="stat-pill">
+                        <span id="statDavlatCount">0</span>
+                        <small>Davlat & Kundalik</small>
+                    </div>
+                    <div class="stat-pill">
+                        <span id="statInteraktivCount">0</span>
+                        <small>O'yin & Test</small>
+                    </div>
+                    <div class="stat-pill">
+                        <span id="statCustomCount">0</span>
+                        <small>Qo'shimcha</small>
+                    </div>
+                </div>
+
+                <!-- Ichki bo'limlar -->
+                <div class="admin-tabs">
+                    <button type="button" class="admin-tab active" data-admintab="sites">
+                        <i class="fa-solid fa-globe"></i> Saytlar Boshqaruvi
+                    </button>
+                    <button type="button" class="admin-tab" data-admintab="security">
+                        <i class="fa-solid fa-key"></i> Parol & Zaxira
+                    </button>
+                </div>
+
+                <div id="adminFeedback" class="admin-feedback"></div>
+
+                <!-- TAB 1: SAYTLARNI QO'SHISH / TAHRIRLASH / O'CHIRISH -->
+                <div class="admin-tab-panel active" id="tab-sites">
+                    <form id="siteEditorForm" class="admin-form">
+                        <h4 id="siteFormTitle"><i class="fa-solid fa-plus-circle"></i> Yangi Ta'lim Sayti Qo'shish</h4>
+                        <input type="hidden" id="editSiteIndex" value="-1">
+                        <div class="form-row">
+                            <input type="text" id="newSiteName" placeholder="Sayt nomi (masalan: Kundalik.com)" required>
+                            <input type="url" id="newSiteUrl" placeholder="Havola (https://...)" required>
+                        </div>
+                        <div class="form-row">
+                            <input type="text" id="newSiteDesc" placeholder="Qisqacha vazifasi" required>
+                            <select id="newSiteCat">
+                                <option value="davlat">Davlat & Kundalik</option>
+                                <option value="kitob">Kitob & Darsliklar</option>
+                                <option value="interaktiv">O'yin & Test</option>
+                                <option value="foydali">Foydali Vositalar</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="glow-btn small-btn">
+                                <i class="fa-solid fa-check"></i> Saqlash
+                            </button>
+                            <button type="button" id="cancelEditSiteBtn" class="secondary-btn" style="display: none;">
+                                Bekor qilish
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="admin-site-list">
+                        <div class="list-toolbar">
+                            <h4>Portal Saytlari (<span id="totalSitesCount">0</span>)</h4>
+                            <input type="text" id="adminSiteSearch" class="mini-search" placeholder="Sayt nomidan qidirish...">
+                        </div>
+                        <div id="adminSitesContainer" class="scrollable-list"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PAROL VA ZAXIRA -->
+                <div class="admin-tab-panel" id="tab-security">
+                    <form id="passwordForm" class="admin-form">
+                        <h4><i class="fa-solid fa-shield"></i> Admin Parolini Yangilash</h4>
+                        <div class="form-row">
+                            <input type="password" id="newAdminPassInput" placeholder="Yangi parol (kamida 4 belgi)" required>
+                            <input type="password" id="confirmAdminPassInput" placeholder="Yangi parolni tasdiqlang" required>
+                        </div>
+                        <button type="submit" class="glow-btn small-btn">
+                            <i class="fa-solid fa-floppy-disk"></i> Parolni Saqlash
+                        </button>
+                    </form>
+
+                    <div class="admin-form">
+                        <h4><i class="fa-solid fa-database"></i> Saytlar Ro'yxati Zaxirasi (JSON)</h4>
+                        <textarea id="backupJsonArea" rows="5" class="json-textarea" placeholder='[{"name":"eMaktab.uz",...}]'></textarea>
+                        <div class="form-actions" style="margin-top: 10px;">
+                            <button type="button" id="exportSitesBtn" class="glow-btn small-btn">
+                                <i class="fa-solid fa-copy"></i> Nusxalash
+                            </button>
+                            <button type="button" id="importSitesBtn" class="secondary-btn">
+                                <i class="fa-solid fa-upload"></i> Tiklash
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="resetDefaultBtn" class="reset-btn">
+                        <i class="fa-solid fa-rotate-left"></i> Standart O'zbekiston maktab saytlarini tiklash
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ASOSIY PORTAL INTERFEYSI -->
+    <div class="main-wrapper">
+        <!-- Yuqori Navigatsiya Paneli -->
+        <header class="navbar">
+            <div class="user-profile" id="changeUserBtn" title="Profil ma'lumotini o'zgartirish">
+                <button type="button" class="logout-btn" id="logoutStudentBtn" title="Kabinetdan chiqish">
+                <i class="fa-solid fa-right-from-brack`et"></i>
+                <span>Chiqish</span>
+            </button>
+                <div class="avatar" id="userAvatar">O'</div>
+                <div class="user-info">
+                    <span class="user-name" id="displayStudentName">O'quvchi</span>
+                    <span class="user-class" id="displayStudentClass">Maktab Portali</span>
+                </div>
+            </div>
+
+            <!-- 45 Daqiqalik Dars Taymeri -->
+            <div class="lesson-timer">
+                <i class="fa-regular fa-hourglass-half"></i>
+                <span id="timerDisplay">45:00</span>
+                <button type="button" id="timerToggleBtn" title="Dars taymerini boshlash/to'xtatish">
+                    <i class="fa-solid fa-play"></i>
+                </button>
+                <button type="button" id="timerResetBtn" class="timer-sub-btn" title="45:00 ga qaytarish">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+
+            <!-- Soat, Taqdimot Rejimi va Admin -->
+            <div class="nav-right">
+                <div class="clock-box">
+                    <div id="clock" class="clock">00:00:00</div>
+                    <div id="date" class="date">Yuklanmoqda...</div>
+                </div>
+
+                <button type="button" class="present-btn" id="presentationToggleBtn" title="Taqdimot / Sahna rejimi">
+                    <i class="fa-solid fa-tv"></i>
+                    <span>Taqdimot</span>
+                </button>
+
+                <button type="button" class="admin-trigger-btn" id="openAdminBtn" title="Admin Panel">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Admin</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Markaziy Qidiruv va Filtr Qismi -->
+        <section class="hero-section">
+            <div class="animated-badge">
+                <span class="pulse-dot"></span>
+                O'ZBEKISTON MAKTAB RAQAMLI PORTALI
+            </div>
+            <h1 id="greetingText" class="hero-title">Xush kelibsiz!</h1>
+            <p class="hero-subtitle">
+                Elektron kundalik, darsliklar, kutubxona va interaktiv dars o‘yinlariga bir nuqtadan tezkor kirish
+            </p>
+
+            <!-- Google Qidiruv Paneli -->
+            <form action="https://www.google.com/search" method="GET" target="_blank" class="cyber-search">
+                <img src="https://www.google.com/favicon.ico" alt="Google" class="g-icon">
+                <input type="text" name="q" placeholder="Google orqali mavzu, formula yoki darslik qidiring..." required autocomplete="off">
+                <button type="submit">
+                    <span>Google</span>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+
+            <!-- Portal Ichidagi Tezkor Qidiruv -->
+            <div class="quick-filter-bar">
+                <div class="local-search-box">
+                    <i class="fa-solid fa-filter"></i>
+                    <input type="text" id="localSiteFilter" placeholder="Portal saytlari ichidan tez topish (masalan: kahoot, kitob, emaktab)...">
+                </div>
+                <span class="sites-counter-badge">Faol saytlar: <strong id="visibleSitesCount">0</strong></span>
+            </div>
+
+            <!-- Kategoriya Tugmalari -->
+            <div class="category-pills">
+                <button type="button" class="pill active" data-cat="all">
+                    <i class="fa-solid fa-layer-group"></i> Barchasi
+                </button>
+                <button type="button" class="pill" data-cat="davlat">
+                    <i class="fa-solid fa-landmark"></i> Davlat & Kundalik
+                </button>
+                <button type="button" class="pill" data-cat="kitob">
+                    <i class="fa-solid fa-book-open-reader"></i> Kitob & Darsliklar
+                </button>
+                <button type="button" class="pill" data-cat="interaktiv">
+                    <i class="fa-solid fa-gamepad"></i> O'yin & Test (Kahoot)
+                </button>
+                <button type="button" class="pill" data-cat="foydali">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Foydali Vositalar
+                </button>
+            </div>
+        </section>
+
+        <!-- 3D Kartochkalar Gridi -->
+        <main class="cards-grid" id="cardsGrid"></main>
+    </div>
+
+    <!-- Pastki Qism: Powered By (faqat siz yozasiz) -->
+    <footer class="cyber-footer">
+        <div class="footer-line"></div>
+        <p>powered by: <span class="author-placeholder">Abdaliyev Ulugbek</span></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
